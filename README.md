@@ -1,5 +1,3 @@
-# Medical-Record-Audit-System (MRAS)
-A web-based Medical Record Audit System built with ASP.NET Core MVC and Microsoft SQL Server. It automates medical record completeness checks based on clinical documentation requirements. 
 # Medical Record Audit System (MRAS)
 
 A web-based medical record auditing and management application built with **ASP.NET Core MVC, C#, and Microsoft SQL Server**, featuring automated record completeness checks, role-based access control, task management, and AI-powered audit report generation.
