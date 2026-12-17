@@ -1,0 +1,66 @@
+/* ── CSS for hover delete button ──────────────────── */
+.assignee-row .delete-btn {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.assignee-row:hover .delete-btn {
+    opacity: 1;
+}
+
+/* ── Toggle switch ───────────────────────────── */
+.toggle-form {
+    display: inline;
+}
+
+.toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: black;
+    min-width: unset;
+    /* ← remove fixed width */
+    white-space: nowrap;
+    /* ← prevent text wrapping to two lines */
+    justify-content: space-between;
+}
+
+.toggle-btn.completed {
+    background-color: rgba(0, 255, 0, 0.4);
+    border: 1px solid rgba(0, 200, 0, 1);
+}
+
+.toggle-btn.not-completed {
+    background-color: rgba(255, 0, 0, 0.4);
+    border: 1px solid rgba(255, 0, 0, 1);
+}
+
+.toggle-circle {
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid gray;
+    transition: order 0.25s ease;
+}
+
+.toggle-btn.completed .toggle-circle {
+    order: 1;
+}
+
+.toggle-btn.not-completed .toggle-circle {
+    order: -1;
+}
+
+.toggle-btn:hover {
+    opacity: 0.85;
+    transform: scale(1.02);
+}

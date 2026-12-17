@@ -1,0 +1,119 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    var fullName = ViewBag.FullName as string ?? "User";
+    var total = (int)(ViewBag.Total ?? 0);
+    var complete = (int)(ViewBag.Complete ?? 0);
+    var partial = (int)(ViewBag.Partial ?? 0);
+    var incomplete = (int)(ViewBag.Incomplete ?? 0);
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/home.css" />
+</head>
+<div class="home-wrapper">
+
+    @* Header *@
+    <h1 class="home-title">Welcome, @fullName</h1>
+    <p class="home-subtitle">Here's a quick snapshot of the audit workload.</p>
+
+    @* Stats cards *@
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label label-total">Total Records</div>
+            <div class="stat-value value-total">@total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label label-complete">Complete</div>
+            <div class="stat-value value-complete">@complete</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label label-partial">Partially Complete</div>
+            <div class="stat-value value-partial">@partial</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label label-incomplete">Incomplete</div>
+            <div class="stat-value value-incomplete">@incomplete</div>
+        </div>
+    </div>
+
+    @* Quick links *@
+    <div class="quick-links">
+        <a asp-area="" asp-controller="Visits" asp-action="Index" class="quick-card">
+            <div class="quick-icon icon-visits">🏥</div>
+            <div>
+                <p class="quick-title">Visit Records</p>
+                <p class="quick-desc">View and filter all patient visits</p>
+            </div>
+        </a>
+        <a asp-controller="Tasks" asp-action="Index" class="quick-card">
+            <div class="quick-icon icon-tasks">✅</div>
+            <div>
+                <p class="quick-title">My Tasks</p>
+                <p class="quick-desc">View tasks</p>
+            </div>
+        </a>
+    </div>
+
+    @* ── AI Report Section ──────────────────────── *@
+    <div style="margin: 2rem 0;">
+        <div style="display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 1rem;">
+            @* <h2 class="section-title" style="margin: 0;">AI Audit Report</h2> *@
+            <button onclick="generateReport()" id="generateBtn" style="padding: 10px 22px; border-radius: 20px;
+                border: none; background: #8a6d1e;
+                color: white; font-size: 14px;
+                font-weight: 700; cursor: pointer;">
+                ✨ Generate AI Report
+            </button>
+        </div>
+
+        @* Loading state *@
+        <div id="reportLoading" style="display: none; text-align: center;
+            padding: 30px; color: #888;">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p style="margin-top: 12px;">AI is analyzing your audit data...</p>
+        </div>
+
+        @* Report output *@
+        <div id="reportOutput" style="display: none; background: #ffffff;
+            border: 1px solid #e5e0d8;
+            border-radius: 14px; padding: 28px 32px;">
+            <div style="display: flex; justify-content: space-between;
+                align-items: center; margin-bottom: 16px;">
+                <h6 style="margin: 0; font-weight: 700; color: #1a1a1a;">
+                    📋 AI Generated Report
+                </h6>
+                <small id="reportTimestamp" style="color: #aaa; font-size: 12px;"></small>
+            </div>
+            @* Save to Word button — only visible after report is generated *@
+            <button onclick="saveToWord()" id="saveWordBtn" style="padding: 8px 18px; border-radius: 20px;
+                border: 1px solid #3b6d11;
+                background: rgba(59,109,17,0.08);
+                color: #3b6d11; font-size: 13px;
+                font-weight: 600; cursor: pointer;
+                transition: background 0.15s;">
+                💾 Save as Word
+            </button>
+
+            <div id="reportText" style="font-size: 15px; line-height: 1.8;
+                color: #333; white-space: pre-wrap;">
+            </div>
+        </div>
+
+        @* Error message *@
+        <div id="reportError" style="display: none;" class="alert alert-danger mt-3">
+        </div>
+    </div>
+
+    @* Anti-forgery token for the POST request *@
+    <form id="antiForgeryForm">
+        @Html.AntiForgeryToken()
+    </form>
+
+    @* ── External JS libraries ── *@
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
+    @* ── Our JS file ── *@
+    <script src="~/js/home.js"></script>
+
+</div>

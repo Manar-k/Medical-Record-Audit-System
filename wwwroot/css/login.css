@@ -1,0 +1,108 @@
+body {
+    background-color: #faf8f4;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.login-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 44px 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.10);
+    min-height: 520px;
+}
+
+.login-logo {
+    display: block;
+    margin: 0 auto 20px auto;
+    max-width: 130px;
+}
+
+.login-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1a1a1a;
+    text-align: center;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+}
+
+.login-subtitle {
+    color: #888;
+    text-align: center;
+    font-size: 15px;
+    margin-bottom: 32px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #2d2d2d;
+    margin-bottom: 6px;
+}
+
+.form-control {
+    border: 1.5px solid #e0dbd0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: #333;
+    background-color: #fafaf8;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    border-color: #9a7c2e;
+    box-shadow: 0 0 0 3px rgba(154, 124, 46, 0.12);
+    background-color: #fff;
+}
+
+.form-control::placeholder {
+    color: #b0a89a;
+}
+
+.btn-login {
+    background-color: #8a6d1e;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: 700;
+    width: 100%;
+    letter-spacing: 0.3px;
+    transition: background-color 0.2s, transform 0.1s;
+    margin-top: 8px;
+}
+
+.btn-login:hover {
+    background-color: #7a5f18;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.error-box {
+    background-color: #fff0f0;
+    border: 1px solid #f5c2c2;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #b00020;
+    font-size: 14px;
+    margin-bottom: 20px;
+    min-height: 44px;
+    visibility: hidden;
+}
+
+.error-box.has-error {
+    visibility: visible;
+    /* ← show when error exists */
+}

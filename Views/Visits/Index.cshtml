@@ -1,0 +1,235 @@
+@model IEnumerable<VisitJoinViewModel>
+@{
+    ViewData["Title"] = "Visit Details";
+    var countComplete = (int)(ViewBag.countComplete ?? 0);
+    var countPartially = (int)(ViewBag.countPartially ?? 0);
+    var countIncomplete = (int)(ViewBag.countIncomplete ?? 0);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="~/css/visit.css" />
+</head>
+@* Success message *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        ✅ @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<div class="mb-3">
+    <form method="get" class="mb-4 border rounded p-4" style="border: 1px solid #e6e4de; background-color: #ffffff;">
+        <div class="row g-3">
+
+            @* Start Date *@
+            <div class="col-md-2">
+                <label class="form-label">Start Date</label>
+                <input type="date" id="start_date" name="start_date" placeholder="dd/mm/yyyy" autocomplete="off"
+                       class="form-control" value="@Context.Request.Query["start_date"]" />
+            </div>
+
+            @* End Date *@
+            <div class="col-md-2">
+                <label class="form-label">End Date</label>
+                <input type="date" id="end_date" name="end_date" placeholder="dd/mm/yyyy" autocomplete="off"
+                       class="form-control" value="@Context.Request.Query["end_date"]" />
+            </div>
+
+            @* Patient Type *@
+            <div class="col-md-2">
+                <label class="form-label">
+                    Patient Type
+
+                </label>
+                <select name="patient_type" class="form-select">
+                    <option value="">
+                        All
+                    </option>
+                    <option value="Inpatient" selected="@(Context.Request.Query["patient_type"] == "Inpatient")">
+                        Inpatient
+                    </option>
+                    <option value="Outpatient" selected="@(Context.Request.Query["patient_type"] == "Outpatient")">
+                        Outpatient
+                    </option>
+                </select>
+            </div>
+
+            @* Doctor Name *@
+            <div class="col-md-2">
+                <label class="form-label">Doctor Name</label>
+                <input type="text" name="doctor_name" class="form-control" placeholder="Search doctor..."
+                       value="@Context.Request.Query["doctor_name"]" />
+            </div>
+
+            @* Specialty *@
+            <div class="col-md-2">
+                <label class="form-label">Specialty</label>
+                <input type="text" name="specialty" class="form-control" placeholder="Search specialty..."
+                       value="@Context.Request.Query["specialty"]" />
+            </div>
+
+            @* Medical Record Status *@
+            <div class="col-md-2">
+                <label class="form-label">
+                    Medical Record Status
+                </label>
+                <select name="md_status" class="form-select">
+                    <option value="">
+                        All
+                    </option>
+                    <option value="Complete" selected="@(Context.Request.Query["md_status"] == "Complete")">
+                        Complete
+                    </option>
+                    <option value="Partially Complete"
+                            selected="@(Context.Request.Query["md_status"] == "Partially Complete")">
+                        Partially Complete
+                    </option>
+                    <option value="Incomplete" selected="@(Context.Request.Query["md_status"] == "Incomplete")">
+                        Incomplete
+                    </option>
+                </select>
+            </div>
+
+            @* Buttons *@
+            @* <div2 class="col-md-2 d-flex align-items-end gap-2"> *@
+            <div class="col-3 d-flex gap-2 my-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    Search
+                </button>
+                <a href="/Visits/Index" class="btn btn-secondary w-100">
+                    Clear
+                </a>
+                <div class="d-grid gap-2 col-8 mx-auto">
+                    <button onclick="exportToExcel()" class="btn btn-success w-100">
+                        Extract EXCEL
+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    @* Record count + Status Chart *@
+    <div2 class="row g-1">
+        <div class="row g-0 mb-3">
+            <div class="col-4 p-2 border rounded d-flex flex-column align-items-center justify-content-center"
+                 style="border: 1px solid #e6e4de; background-color: #ffffff;">
+                @* <strong class="mb-2">Medical Record Status Pie Chart</strong> *@
+                <canvas id="mdStatusChart" width="250" height="250"></canvas>
+            </div>
+        </div>
+
+        <p class="my-2">Showing<strong> @Model.Count()</strong> Records</p>
+        @if (Model == null || !Model.Any())
+        {
+            <div class="alert alert-warning">No records found for the selected filters.</div>
+        }
+        else
+        {
+            <div style="max-height: 510px; overflow-y: auto; border: 1px solid #e6e4de; border-radius: 6px;">
+                <table class="table table-bordered table-striped" id="reportTable">
+                    <thead class="table-dark">
+                        <tr class="fs-6">
+                            <th>MRN</th>
+                            <th>First Name</th>
+                            <th>Second Name</th>
+                            <th>Third Name</th>
+                            <th>Patient Type</th>
+                            <th>Doctor Name</th>
+                            <th>Speciality</th>
+                            <th>VTE Form Status</th>
+                            <th>Multidisciplinary Form Status</th>
+                            <th>Medical Record Status</th>
+                            <th>Missing Parts</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model)
+                        {
+                            <tr>
+                                <td>@row.MRN</td>
+                                <td>@row.FIRST_NAME</td>
+                                <td>@row.SECOND_NAME</td>
+                                <td>@row.THIRD_NAME</td>
+                                <td>@row.PATIENT_TYPE</td>
+                                <td>@row.DOCTOR_NAME</td>
+                                <td>@row.SPECIALITY</td>
+
+                                @* ── VTE Toggle ───────────────── *@
+                                <td>
+                                    <form method="post" asp-action="ToggleVTE" class="toggle-form">
+                                        <input type="hidden" name="visitId" value="@row.VISIT_ID" />
+                                        @* preserve filters *@
+                                        <input type="hidden" name="start_date" value="@Context.Request.Query["start_date"]" />
+                                        <input type="hidden" name="end_date" value="@Context.Request.Query["end_date"]" />
+                                        <input type="hidden" name="patient_type"
+                                               value="@Context.Request.Query["patient_type"]" />
+                                        <input type="hidden" name="doctor_name" value="@Context.Request.Query["doctor_name"]" />
+                                        <input type="hidden" name="specialty" value="@Context.Request.Query["specialty"]" />
+                                        <input type="hidden" name="md_status" value="@Context.Request.Query["md_status"]" />
+
+                                        <button type="submit"
+                                                class="toggle-btn @(row.VTE_STATUS == "Completed" ? "completed" : "not-completed")">
+                                            <div class="toggle-circle"></div>
+                                            @row.VTE_STATUS
+                                        </button>
+                                    </form>
+                                </td>
+
+                                @* ── Multi Toggle ─────────────── *@
+                                <td>
+                                    <form method="post" asp-action="ToggleMulti" class="toggle-form">
+                                        <input type="hidden" name="visitId" value="@row.VISIT_ID" />
+                                        <input type="hidden" name="start_date" value="@Context.Request.Query["start_date"]" />
+                                        <input type="hidden" name="end_date" value="@Context.Request.Query["end_date"]" />
+                                        <input type="hidden" name="patient_type"
+                                               value="@Context.Request.Query["patient_type"]" />
+                                        <input type="hidden" name="doctor_name" value="@Context.Request.Query["doctor_name"]" />
+                                        <input type="hidden" name="specialty" value="@Context.Request.Query["specialty"]" />
+                                        <input type="hidden" name="md_status" value="@Context.Request.Query["md_status"]" />
+
+                                        <button type="submit"
+                                                class="toggle-btn @(row.MULTI_STATUS == "Completed" ? "completed" : "not-completed")">
+                                            <div class="toggle-circle"></div>
+                                            @row.MULTI_STATUS
+                                        </button>
+                                    </form>
+                                </td>
+
+                                @* ── Medical Record Status ────── *@
+                                <td
+                                    style="background-color: @(row.MDStatusBase == "Complete" ? "rgba(0,255,0,0.4)" : row.MDStatusBase == "Incomplete" ? "rgba(255,0,0,0.4)" : "rgba(255,165,0,0.4)"); font-weight: bold;">
+                                    @row.MDStatusBase
+                                </td>
+
+                                @* ── Missing Parts ────────────── *@
+                                <td
+                                    style="background-color: @(row.MDStatusBase == "Complete" ? "rgba(0,255,0,0.4)" : row.MDStatusBase == "Incomplete" ? "rgba(255,0,0,0.4)" : "rgba(255,165,0,0.4)"); font-weight: bold;">
+                                    @row.MDStatus
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @* ── Inject Razor values as JS variables for chart ── *@
+        <script>
+                    const visitComplete = @countComplete;
+                    const visitPartially = @countPartially;
+                    const visitIncomplete = @countIncomplete;
+        </script>
+        @* SheetJS library *@
+        <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+        @* Flatpickr date picker *@
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+        @* Chart.js CDN *@
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        @* ── Our JS files ── *@
+        <script src="~/js/visit.js"></script>
+        <script src="~/js/visit-chart.js"></script>
